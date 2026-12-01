@@ -2,6 +2,7 @@
 
 #include <gtest/gtest.h>
 
+#include <chrono>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -13,12 +14,19 @@ namespace fs = std::filesystem;
 
 namespace  {
     class BMPImageTest : public testing::Test {
+
     protected:
         void SetUp() override {
-            std::string pattern = (fs::temp_directory_path() / "bmp-watermark-XXXXXX").string();
-            const char* created = mkdtemp(pattern.data());
-            ASSERT_NE(created, nullptr);
-            directory = created;
+            const auto timestamp = std::chrono::high_resolution_clock::now()
+                                    .time_since_epoch()
+                                    .count();
+
+            const fs::path candidate =
+                fs::temp_directory_path() /
+                ("bmp-watermark-" + std::to_string(timestamp));
+
+            ASSERT_TRUE(fs::create_directory(candidate));
+            directory = candidate;
         }
 
         void TearDown() override {
@@ -89,6 +97,7 @@ TEST_F(BMPImageTest, ReadsBothRowOrdersAndSkipsPadding) {
         EXPECT_EQ(original.getWidth(), 1);
         EXPECT_EQ(original.getHeight(), 2);
         expectPixels(original, {{10, 20, 30}, {70, 80, 90}});
+         
     }
 }
 
