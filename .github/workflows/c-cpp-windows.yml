@@ -11,6 +11,8 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
+      - uses: actions/checkout@v4
+
       - name: Configure
         run: cmake -S . -B build -Dgtest_force_shared_crt=ON
 
