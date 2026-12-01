@@ -1,5 +1,6 @@
 #include <iostream>
 #include <string>
+#include <cstring>
 #include "BMPImage.h"
 
 // arguments : settings path, watermark path, input path, output path
@@ -17,22 +18,23 @@ struct Arguments {
 
 bool parseArguments(int argc, char* argv[], Arguments& args) {
     if (argc != 9) return false;
-    for (int i = 1; i < argc; ++i) {
-        if (argv[i][0] == '-') {
-            if (std::strcmp(argv[i], "--settings") || std::strcmp(argv[i], "-s")) {
-                args.settingsPath = argv[++i];
-            }
-            else if (std::strcmp(argv[i], "--watermark") || std::strcmp(argv[i], "-w")) {
-                args.watermarkPath = argv[++i];
-            }
-            else if (std::strcmp(argv[i], "--input") || std::strcmp(argv[i], "-i")) {
-                args.inputPath = argv[++i];
-            }
-            else if (std::strcmp(argv[i], "--output") || std::strcmp(argv[i], "-o")) {
-                args.outputPath = argv[++i];
-            }
-        }
+    Arguments parsed;
+    for (int i = 1; i < argc; i += 2) {
+        const std::string option = argv[i];
+        std::string* destination = nullptr;
+        if (option == "--settings" || option == "-s") destination = &parsed.settingsPath;
+        else if (option == "--watermark" || option == "-w") destination = &parsed.watermarkPath;
+        else if (option == "--input" || option == "-i") destination = &parsed.inputPath;
+        else if (option == "--output" || option == "-o") destination = &parsed.outputPath;
+        else return false;
+
+        // Each option must occur once and have a nonempty value.
+        if (!destination->empty() || argv[i + 1][0] == '\0') return false;
+        *destination = argv[i + 1];
     }
+    if (parsed.settingsPath.empty() || parsed.watermarkPath.empty() ||
+        parsed.inputPath.empty() || parsed.outputPath.empty()) return false;
+    args = parsed;
     return true;
 }
 
