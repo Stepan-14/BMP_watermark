@@ -65,7 +65,7 @@ int main(int argc, char* argv[]) {
         }
     }
     else {
-        std::cerr << "Bad arguments\n";
+        std::cerr << "Insufficient arguments. Command must contain settings path, watermark path, input path, output path\n";
         return 1;
     }
 }
