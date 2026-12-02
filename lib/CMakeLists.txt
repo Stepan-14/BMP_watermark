@@ -1,2 +1,5 @@
-# Конфигурация для внешних библиотек (lib)
 add_library(BMPImage BMPImage.cpp)
+target_include_directories(BMPImage PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(BMPImage PRIVATE -Wall -Wextra -Wpedantic)
+endif()
